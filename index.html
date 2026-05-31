@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系统测试结果分析工具</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app">
+
+    <!-- ==================== 头部 ==================== -->
+    <header class="header">
+      <h1>系统测试结果分析工具</h1>
+      <p class="subtitle">上传 Excel 文件，自定义列映射，多维度分析测试数据</p>
+    </header>
+
+    <!-- ==================== 上传区域 ==================== -->
+    <section class="upload-section" id="uploadSection">
+      <div class="upload-box" id="uploadBox">
+        <div class="upload-icon">📊</div>
+        <p class="upload-text">点击选择或拖拽 Excel 文件到此处</p>
+        <p class="upload-hint">支持 .xlsx, .xls, .csv 格式</p>
+        <button class="btn btn-primary" id="selectBtn">选择文件</button>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+      </div>
+    </section>
+
+    <!-- ==================== 文件信息 ==================== -->
+    <section class="file-info" id="fileInfo" style="display:none;">
+      <div class="file-card">
+        <span class="file-icon">📄</span>
+        <span class="file-name" id="fileName"></span>
+        <button class="btn btn-secondary" id="changeFileBtn">更换文件</button>
+      </div>
+    </section>
+
+    <!-- ==================== 分析结果区域 ==================== -->
+    <section class="results" id="results" style="display:none;">
+
+      <!-- ---------- 工具栏 ---------- -->
+      <div class="toolbar" id="toolbar">
+        <div class="toolbar-group">
+          <label>分组维度</label>
+          <select id="groupBySelect">
+            <option value="module">按功能模块</option>
+            <option value="priority">按优先级</option>
+            <option value="tester">按测试人员</option>
+            <option value="date">按测试日期</option>
+            <option value="version">按版本号</option>
+            <option value="environment">按测试环境</option>
+          </select>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="includeSkipped">
+            <span>跳过计入分母</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="includeBlocked">
+            <span>阻塞计入分母</span>
+          </label>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-group">
+          <button class="btn btn-secondary" id="openConfigBtn">⚙️ 列配置</button>
+          <button class="btn btn-secondary" id="saveTemplateBtn">💾 保存模板</button>
+          <div class="template-dropdown-wrapper">
+            <button class="btn btn-secondary" id="loadTemplateBtn">📂 加载模板 ▼</button>
+            <div class="template-dropdown" id="templateDropdown" style="display:none;"></div>
+          </div>
+          <div class="toolbar-divider"></div>
+          <button class="btn btn-ai" id="aiAnalyzeBtn">🤖 AI 智能分析</button>
+        </div>
+      </div>
+
+      <!-- ---------- 测试概览 ---------- -->
+      <div class="card overview-card">
+        <h2>测试概览</h2>
+        <div class="overview-grid">
+          <div class="stat-box total">
+            <div class="stat-value" id="totalCases">0</div>
+            <div class="stat-label">总用例数</div>
+          </div>
+          <div class="stat-box passed">
+            <div class="stat-value" id="passedCases">0</div>
+            <div class="stat-label">通过</div>
+          </div>
+          <div class="stat-box failed">
+            <div class="stat-value" id="failedCases">0</div>
+            <div class="stat-label">失败</div>
+          </div>
+          <div class="stat-box skipped">
+            <div class="stat-value" id="skippedCases">0</div>
+            <div class="stat-label">跳过</div>
+          </div>
+          <div class="stat-box blocked">
+            <div class="stat-value" id="blockedCases">0</div>
+            <div class="stat-label">阻塞</div>
+          </div>
+          <div class="stat-box rate">
+            <div class="stat-value" id="passRate">0%</div>
+            <div class="stat-label">通过率</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- 轮次对比区域（多轮次时显示） ---------- -->
+      <div class="card" id="roundComparisonSection" style="display:none;">
+        <h2>🔄 轮次对比分析</h2>
+
+        <!-- 轮次概览卡片 -->
+        <div class="round-overview-grid" id="roundOverviewGrid"></div>
+
+        <!-- 轮次趋势图 -->
+        <div class="charts-row">
+          <div class="card chart-card" style="margin-bottom: 0;">
+            <h3>各轮次通过率趋势</h3>
+            <canvas id="roundTrendChart"></canvas>
+          </div>
+          <div class="card chart-card" style="margin-bottom: 0;">
+            <h3>缺陷收敛趋势</h3>
+            <canvas id="roundDefectChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 轮次对比表格 -->
+        <div style="margin-top: 20px;">
+          <h3 id="roundCompareTableTitle">模块 × 轮次 对比</h3>
+          <div class="table-wrapper">
+            <table class="data-table" id="roundCompareTable">
+              <thead id="roundCompareTableHead"></thead>
+              <tbody id="roundCompareTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- 图表区域 ---------- -->
+      <div class="charts-row">
+        <div class="card chart-card">
+          <h3>测试结果分布</h3>
+          <canvas id="resultPieChart"></canvas>
+        </div>
+        <div class="card chart-card">
+          <h3 id="barChartTitle">模块通过率</h3>
+          <canvas id="moduleBarChart"></canvas>
+        </div>
+      </div>
+
+      <!-- ---------- 扩展图表区域（优先级 / 人员 / 趋势） ---------- -->
+      <div class="charts-row three-col" id="extraCharts" style="display:none;">
+        <div class="card chart-card">
+          <h3>优先级分布</h3>
+          <canvas id="priorityChart"></canvas>
+        </div>
+        <div class="card chart-card">
+          <h3>测试人员工作量</h3>
+          <canvas id="testerChart"></canvas>
+        </div>
+        <div class="card chart-card">
+          <h3>日期趋势</h3>
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- ---------- 分组统计表格 ---------- -->
+      <div class="card">
+        <h2 id="groupTableTitle">模块测试详情</h2>
+        <div class="table-wrapper">
+          <table class="data-table" id="groupTable">
+            <thead>
+              <tr id="groupTableHeadRow">
+                <th>分组</th>
+                <th>用例总数</th>
+                <th>通过</th>
+                <th>失败</th>
+                <th>跳过</th>
+                <th>阻塞</th>
+                <th>通过率</th>
+              </tr>
+            </thead>
+            <tbody id="groupTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ---------- 失败用例 ---------- -->
+      <div class="card" id="failureSection">
+        <h2>失败用例分析</h2>
+        <div class="table-wrapper">
+          <table class="data-table" id="failureTable">
+            <thead>
+              <tr id="failureTableHeadRow">
+                <th>序号</th>
+                <th>用例名称</th>
+                <th>所属模块</th>
+                <th>失败原因</th>
+              </tr>
+            </thead>
+            <tbody id="failureTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ---------- 详细数据表格 ---------- -->
+      <div class="card">
+        <h2>详细数据</h2>
+        <div class="table-wrapper">
+          <table class="data-table" id="detailTable">
+            <thead id="detailTableHead"></thead>
+            <tbody id="detailTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ---------- 工作表预览 ---------- -->
+      <div class="card">
+        <h2>工作表预览</h2>
+        <div class="tabs" id="sheetTabs"></div>
+        <div class="tab-content" id="sheetTabContent">
+          <div class="table-wrapper">
+            <table class="data-table" id="previewTable">
+              <thead id="previewHead"></thead>
+              <tbody id="previewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 列配置面板 ==================== -->
+    <div class="config-panel-overlay" id="configPanelOverlay" style="display:none;">
+      <div class="config-panel">
+        <div class="config-panel-header">
+          <h3>📋 列映射配置</h3>
+          <p>请为每个字段选择对应的 Excel 列，未识别的列可选择 "-- 不映射 --"</p>
+          <button class="config-close-btn" id="closeConfigBtn">✕</button>
+        </div>
+        <div class="config-panel-body" id="configPanelBody">
+          <!-- 配置项由 JS 动态生成 -->
+        </div>
+        <!-- 轮次识别配置区域 -->
+        <div class="config-panel-body" style="border-top: 1px solid #ebeef5; margin-top: 8px; padding-top: 16px;">
+          <div style="font-size: 15px; font-weight: 600; color: #1a1a2e; margin-bottom: 12px;">🔄 轮次识别配置</div>
+          <div class="config-row">
+            <label class="config-label">识别方式</label>
+            <select class="config-select" id="roundDetectMode" style="min-width: 220px;">
+              <option value="sheet">按工作表（每个Sheet为一轮）</option>
+              <option value="column">按列值（某列的值标识轮次）</option>
+            </select>
+          </div>
+          <div class="config-row" id="roundColumnRow" style="display:none;">
+            <label class="config-label">轮次列</label>
+            <select class="config-select" id="roundColumnSelect" style="min-width: 220px;">
+              <option value="-1">-- 请选择 --</option>
+            </select>
+          </div>
+        </div>
+        <div class="config-panel-footer">
+          <button class="btn btn-secondary" id="autoDetectBtn">🔍 自动识别</button>
+          <div class="config-panel-footer-right">
+            <button class="btn btn-secondary" id="cancelConfigBtn">取消</button>
+            <button class="btn btn-primary" id="applyConfigBtn">✓ 应用配置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 保存模板对话框 ==================== -->
+    <div class="config-panel-overlay" id="saveTemplateOverlay" style="display:none;">
+      <div class="config-panel" style="max-width: 400px;">
+        <div class="config-panel-header">
+          <h3>💾 保存配置模板</h3>
+          <button class="config-close-btn" id="closeSaveTemplateBtn">✕</button>
+        </div>
+        <div class="config-panel-body">
+          <div class="config-row">
+            <label>模板名称</label>
+            <input type="text" id="templateNameInput" placeholder="例如：我的测试模板" style="width: 100%; padding: 8px 12px; border: 1px solid #dcdfe6; border-radius: 4px; font-size: 14px;">
+          </div>
+        </div>
+        <div class="config-panel-footer">
+          <button class="btn btn-secondary" id="cancelSaveTemplateBtn">取消</button>
+          <button class="btn btn-primary" id="confirmSaveTemplateBtn">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== AI 分析面板 ==================== -->
+    <div class="config-panel-overlay" id="aiPanelOverlay" style="display:none;">
+      <div class="config-panel" style="max-width: 800px;">
+        <div class="config-panel-header">
+          <h3>🤖 Kimi 智能分析报告</h3>
+          <p>基于 Moonshot Kimi AI 对测试数据的深度分析</p>
+          <button class="config-close-btn" id="closeAiPanelBtn">✕</button>
+        </div>
+        <div class="config-panel-body" id="aiPanelBody" style="padding: 0;">
+          <!-- API Key 配置区域 -->
+          <div class="ai-config-section" id="aiConfigSection">
+            <div class="ai-config-title">🔑 API 配置</div>
+            <p class="ai-config-hint">
+              已内置默认 Kimi API Key，可直接使用。如需使用自己的 Key，请输入 Moonshot Kimi API Key。
+              <a href="https://platform.moonshot.cn/console/api-keys" target="_blank">获取 API Key →</a>
+            </p>
+            <div class="ai-key-input-wrapper">
+              <input type="password" id="aiApiKeyInput" placeholder="sk-kimi-...（留空使用内置 Key）" class="ai-key-input">
+              <button class="btn btn-primary" id="saveAiKeyBtn">保存</button>
+            </div>
+            <div class="ai-key-status" id="aiKeyStatus"></div>
+          </div>
+
+          <!-- AI 报告内容区域 -->
+          <div class="ai-report-section" id="aiReportSection" style="display:none;">
+            <div class="ai-report-header">
+              <span class="ai-report-badge">AI 生成</span>
+              <button class="btn btn-secondary" id="regenerateAiBtn" style="padding: 6px 16px; font-size: 13px;">🔄 重新生成</button>
+            </div>
+            <div class="ai-report-content" id="aiReportContent"></div>
+          </div>
+
+          <!-- AI 加载状态 -->
+          <div class="ai-loading" id="aiLoading" style="display:none;">
+            <div class="spinner"></div>
+            <p>AI 正在分析数据，请稍候...</p>
+            <p style="font-size: 12px; color: #909399;">分析过程通常需要 10-30 秒</p>
+          </div>
+        </div>
+        <div class="config-panel-footer">
+          <button class="btn btn-secondary" id="cancelAiBtn">关闭</button>
+          <button class="btn btn-primary" id="startAiBtn">🤖 开始 AI 分析</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 加载状态 ==================== -->
+    <div class="loading" id="loading" style="display:none;">
+      <div class="spinner"></div>
+      <p>正在分析数据...</p>
+    </div>
+
+    <!-- ==================== 错误提示 ==================== -->
+    <div class="error-toast" id="errorToast" style="display:none;">
+      <span id="errorMessage"></span>
+      <button onclick="hideError()">✕</button>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

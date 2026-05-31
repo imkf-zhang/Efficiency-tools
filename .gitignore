@@ -1,0 +1,22 @@
+# 依赖
+node_modules/
+
+# 打包输出
+dist/
+
+# 本地配置（含敏感信息）
+config.local.js
+
+# 测试数据
+demo-test-data.xlsx
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Excel 临时文件
+~.xlsx

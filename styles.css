@@ -1,0 +1,1052 @@
+/**
+ * ============================================================
+ *  全局样式表 (styles.css)
+ * ============================================================
+ *
+ *  设计原则：
+ *  1. 采用现代 CSS 特性（CSS Grid、Flexbox）实现响应式布局
+ *  2. 颜色方案参考 Element UI 设计系统，简洁专业
+ *  3. 模块分区明确，每个区块用注释分隔便于维护
+ *  4. 使用 CSS 变量之外的硬编码色值（当前版本），便于移植
+ * ============================================================
+ */
+
+/* ============================================================
+ * 1. 基础重置 (CSS Reset)
+ *    清除浏览器默认样式，统一跨浏览器表现
+ * ============================================================ */
+
+/* 全局盒模型：border-box 使 width/height 包含 padding 和 border */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 页面根元素样式 */
+body {
+  /* 字体栈：优先使用系统默认字体，确保在各平台都有良好的中文显示 */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* 浅灰色背景，与白色卡片形成层次 */
+  background: #f5f7fa;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* 应用主容器：限制最大宽度并居中 */
+.app {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* ============================================================
+ * 2. 头部区域 (Header)
+ *    应用标题和副标题的样式
+ * ============================================================ */
+
+.header {
+  text-align: center;
+  padding: 30px 0 20px;
+}
+
+.header h1 {
+  font-size: 28px;
+  color: #1a1a2e;  /* 深蓝黑色，与浅色背景对比强烈 */
+  margin-bottom: 8px;
+}
+
+/* 副标题：弱化文字，使用灰色 */
+.subtitle {
+  color: #666;
+  font-size: 14px;
+}
+
+/* ============================================================
+ * 3. 上传区域 (Upload Section)
+ *    包含上传框、拖拽效果、按钮
+ * ============================================================ */
+
+.upload-section {
+  margin: 20px 0;
+}
+
+/* 上传框：虚线边框的卡片样式 */
+.upload-box {
+  background: #fff;
+  border: 2px dashed #c0c4cc;  /* 虚线边框暗示可拖拽 */
+  border-radius: 12px;
+  padding: 60px 40px;
+  text-align: center;
+  transition: all 0.3s ease;  /* 平滑过渡效果 */
+  cursor: pointer;
+}
+
+/* 悬停状态：边框变蓝、背景微蓝 */
+.upload-box:hover,
+/* dragover 类由 JS 在拖拽经过时动态添加 */
+.upload-box.dragover {
+  border-color: #409eff;
+  background: #f0f7ff;
+}
+
+.upload-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.upload-text {
+  font-size: 16px;
+  color: #606266;
+  margin-bottom: 8px;
+}
+
+.upload-hint {
+  font-size: 12px;
+  color: #909399;
+  margin-bottom: 20px;
+}
+
+/* ============================================================
+ * 4. 按钮组件 (Button)
+ *    两种变体：主按钮（实心蓝）和次级按钮（边框蓝）
+ * ============================================================ */
+
+.btn {
+  display: inline-block;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s;  /* 颜色/背景变化过渡 */
+  font-family: inherit;   /* 继承 body 字体，避免按钮使用系统默认字体 */
+}
+
+/* 主按钮：蓝色实心 */
+.btn-primary {
+  background: #409eff;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #66b1ff;  /* 悬停变浅 */
+}
+
+/* 次级按钮：浅蓝背景 + 蓝色文字 */
+.btn-secondary {
+  background: #ecf5ff;
+  color: #409eff;
+}
+
+.btn-secondary:hover {
+  background: #409eff;
+  color: #fff;  /* 悬停反转为实心 */
+}
+
+/* ============================================================
+ * 5. 文件信息卡片 (File Info)
+ *    上传完成后显示的文件名和更换按钮
+ * ============================================================ */
+
+.file-info {
+  margin: 20px 0;
+}
+
+.file-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* 轻微阴影，与页面背景分离 */
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.file-icon {
+  font-size: 24px;
+}
+
+.file-name {
+  flex: 1;          /* 占据剩余空间 */
+  font-size: 14px;
+  color: #333;
+}
+
+/* ============================================================
+ * 6. 卡片通用样式 (Card)
+ *    所有内容区块共用：白色背景、圆角、阴影
+ * ============================================================ */
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* 卡片标题：带底部分割线 */
+.card h2 {
+  font-size: 18px;
+  color: #1a1a2e;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.card h3 {
+  font-size: 15px;
+  color: #333;
+  margin-bottom: 16px;
+}
+
+/* ============================================================
+ * 7. 概览统计区 (Overview Statistics)
+ *    6 个统计数字卡片，使用 CSS Grid 自适应排列
+ * ============================================================ */
+
+.overview-grid {
+  display: grid;
+  /* 自适应列：最小 140px，剩余空间均分 */
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.stat-box {
+  text-align: center;
+  padding: 20px 12px;
+  border-radius: 8px;
+  background: #f8f9fa;
+  transition: transform 0.2s;  /* 悬停上浮动画 */
+}
+
+/* 悬停微上浮效果，增强交互感 */
+.stat-box:hover {
+  transform: translateY(-2px);
+}
+
+/* 统计数字：大字号、加粗 */
+.stat-value {
+  font-size: 32px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #666;
+}
+
+/* 各状态对应的颜色 */
+.stat-box.total  .stat-value { color: #409eff; }  /* 蓝色：总用例 */
+.stat-box.passed .stat-value { color: #67c23a; }  /* 绿色：通过 */
+.stat-box.failed .stat-value { color: #f56c6c; }  /* 红色：失败 */
+.stat-box.skipped .stat-value { color: #e6a23c; } /* 橙色：跳过 */
+.stat-box.blocked .stat-value { color: #909399; } /* 灰色：阻塞 */
+.stat-box.rate   .stat-value { color: #409eff; }  /* 蓝色：通过率 */
+
+/* ============================================================
+ * 8. 图表区域 (Charts)
+ *    左右两栏布局，每栏一个图表卡片
+ * ============================================================ */
+
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;  /* 等分两栏 */
+  gap: 20px;
+}
+
+.chart-card {
+  min-height: 300px;  /* 确保图表有最小高度 */
+}
+
+/* 限制 canvas 最大高度，防止图表过大 */
+.chart-card canvas {
+  max-height: 280px;
+}
+
+/* ============================================================
+ * 9. 数据表格 (Data Table)
+ *    统一的表格样式，支持横向滚动
+ * ============================================================ */
+
+/* 表格外层容器：允许横向滚动 */
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;  /* 合并边框 */
+  font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #ebeef5;
+}
+
+/* 表头：浅灰背景、加粗、吸顶 */
+.data-table th {
+  background: #f5f7fa;
+  color: #606266;
+  font-weight: 600;
+  position: sticky;
+  top: 0;  /* 表格滚动时表头固定在顶部 */
+}
+
+/* 行悬停高亮 */
+.data-table tr:hover {
+  background: #f5f7fa;
+}
+
+/* 状态标签：圆角小标签 */
+.data-table .tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* 各状态标签的颜色 */
+.tag-passed  { background: #f0f9eb; color: #67c23a; }  /* 通过：浅绿底绿字 */
+.tag-failed  { background: #fef0f0; color: #f56c6c; }  /* 失败：浅红底红字 */
+.tag-skipped { background: #fdf6ec; color: #e6a23c; }  /* 跳过：浅橙底橙字 */
+.tag-blocked { background: #f4f4f5; color: #909399; }  /* 阻塞：浅灰底灰字 */
+
+/* ============================================================
+ * 10. Tab 切换组件 (Tabs)
+ *     用于切换不同工作表的预览
+ * ============================================================ */
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.tab-btn {
+  padding: 10px 20px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: #606266;
+  border-bottom: 2px solid transparent;  /* 默认无下划线 */
+  margin-bottom: -1px;  /* 与容器底边框重叠 */
+  transition: all 0.3s;
+  font-family: inherit;
+}
+
+.tab-btn:hover {
+  color: #409eff;
+}
+
+/* 激活状态的 Tab：蓝色文字 + 蓝色底边 */
+.tab-btn.active {
+  color: #409eff;
+  border-bottom-color: #409eff;
+  font-weight: 500;
+}
+
+/* ============================================================
+ * 11. 加载动画 (Loading)
+ *     全屏遮罩 + 旋转动画
+ * ============================================================ */
+
+.loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.9);  /* 半透明白色遮罩 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;  /* 确保在最上层 */
+}
+
+/* 旋转的圆环（CSS 动画实现） */
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #ebeef5;       /* 灰色底环 */
+  border-top-color: #409eff;        /* 蓝色顶环 */
+  border-radius: 50%;
+  animation: spin 1s linear infinite;  /* 无限旋转 */
+}
+
+/* 旋转动画关键帧 */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================
+ * 12. 错误提示条 (Error Toast)
+ *     右上角滑入的通知条
+ * ============================================================ */
+
+.error-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #fef0f0;       /* 浅红背景 */
+  border: 1px solid #fde2e2; /* 红色边框 */
+  color: #f56c6c;            /* 红色文字 */
+  padding: 12px 20px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1001;  /* 比 loading 更高 */
+  animation: slideIn 0.3s ease;  /* 滑入动画 */
+}
+
+.error-toast button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  font-size: 14px;
+}
+
+/* 从右侧滑入 */
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);     opacity: 1; }
+}
+
+/* ============================================================
+ * 13. 响应式布局 (Responsive Design)
+ *     适配不同屏幕宽度
+ * ============================================================ */
+
+/* 中等屏幕（≤ 900px）：图表单列、统计 3 列 */
+@media (max-width: 900px) {
+  .charts-row {
+    grid-template-columns: 1fr;  /* 图表上下堆叠 */
+  }
+
+  .overview-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* 小屏幕（≤ 600px）：统计 2 列、减小内边距 */
+@media (max-width: 600px) {
+  .overview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .app {
+    padding: 10px;
+  }
+
+  .upload-box {
+    padding: 40px 20px;
+  }
+}
+
+/* ============================================================
+ * 14. 工具栏 (Toolbar)
+ *     分组维度、计算规则、配置按钮的横向排列
+ * ============================================================ */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  flex-wrap: wrap;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar-group label {
+  font-size: 14px;
+  color: #606266;
+  font-weight: 500;
+}
+
+.toolbar-group select {
+  padding: 8px 12px;
+  border: 1px solid #dcdfe6;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #333;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  min-width: 140px;
+}
+
+.toolbar-group select:focus {
+  outline: none;
+  border-color: #409eff;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background: #ebeef5;
+}
+
+/* 复选框标签 */
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #606266;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #409eff;
+}
+
+/* 模板下拉菜单 */
+.template-dropdown-wrapper {
+  position: relative;
+}
+
+.template-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: #fff;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  min-width: 200px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.template-dropdown-empty {
+  padding: 16px;
+  text-align: center;
+  color: #909399;
+  font-size: 14px;
+}
+
+.template-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background 0.2s;
+}
+
+.template-dropdown-item:hover {
+  background: #f5f7fa;
+}
+
+.template-delete-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.template-dropdown-item:hover .template-delete-btn {
+  opacity: 1;
+}
+
+/* ============================================================
+ * 15. 列配置面板 (Column Config Panel)
+ *     半透明遮罩 + 居中配置表单
+ * ============================================================ */
+
+.config-panel-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);  /* 半透明黑色遮罩 */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1002;
+  padding: 20px;
+}
+
+.config-panel {
+  background: #fff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  animation: fadeInUp 0.3s ease;
+}
+
+@keyframes fadeInUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+
+.config-panel-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #ebeef5;
+  position: relative;
+}
+
+.config-panel-header h3 {
+  font-size: 18px;
+  color: #1a1a2e;
+  margin-bottom: 4px;
+}
+
+.config-panel-header p {
+  font-size: 13px;
+  color: #909399;
+}
+
+.config-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: #f5f7fa;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  color: #909399;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.config-close-btn:hover {
+  background: #ebeef5;
+  color: #606266;
+}
+
+.config-panel-body {
+  padding: 16px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.config-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #f5f7fa;
+}
+
+.config-row:last-child {
+  border-bottom: none;
+}
+
+.config-label {
+  font-size: 14px;
+  color: #606266;
+  font-weight: 500;
+  flex-shrink: 0;
+  min-width: 80px;
+}
+
+.config-select {
+  padding: 8px 12px;
+  border: 1px solid #dcdfe6;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #333;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  min-width: 220px;
+  transition: border-color 0.2s;
+}
+
+.config-select:focus {
+  outline: none;
+  border-color: #409eff;
+}
+
+.config-panel-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #ebeef5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.config-panel-footer-right {
+  display: flex;
+  gap: 12px;
+}
+
+/* ============================================================
+ * 16. 三列图表布局
+ * ============================================================ */
+
+.charts-row.three-col {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* ============================================================
+ * 17. 结果区域初始隐藏
+ * ============================================================ */
+
+.toolbar {
+  display: none;  /* 初始隐藏，分析完成后显示 */
+}
+
+/* ============================================================
+ * 18. 轮次对比样式 (Round Comparison)
+ * ============================================================ */
+
+/* 轮次概览卡片网格 */
+.round-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+/* 单个轮次卡片 */
+.round-card {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #ebeef5;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.round-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.round-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.round-card-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.round-stat {
+  text-align: center;
+}
+
+.round-stat-value {
+  font-size: 22px;
+  font-weight: 600;
+  color: #333;
+}
+
+.round-stat-label {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 2px;
+}
+
+/* 颜色工具类 */
+.text-green  { color: #67c23a; }
+.text-orange { color: #e6a23c; }
+.text-red    { color: #f56c6c; }
+
+/* 轮次对比表格 */
+#roundCompareTable td {
+  vertical-align: top;
+  min-width: 140px;
+}
+
+#roundCompareTable .tag {
+  margin-top: 4px;
+}
+
+/* ============================================================
+ * 19. AI 分析面板样式
+ * ============================================================ */
+
+/* AI 按钮：紫色渐变 */
+.btn-ai {
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  color: #fff;
+}
+
+.btn-ai:hover {
+  background: linear-gradient(135deg, #6d28d9, #9333ea);
+}
+
+/* API 配置区域 */
+.ai-config-section {
+  padding: 24px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.ai-config-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 8px;
+}
+
+.ai-config-hint {
+  font-size: 13px;
+  color: #606266;
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+.ai-config-hint a {
+  color: #409eff;
+  text-decoration: none;
+}
+
+.ai-config-hint a:hover {
+  text-decoration: underline;
+}
+
+/* API Key 输入框 */
+.ai-key-input-wrapper {
+  display: flex;
+  gap: 12px;
+}
+
+.ai-key-input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #dcdfe6;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.ai-key-input:focus {
+  outline: none;
+  border-color: #a855f7;
+}
+
+/* API Key 状态提示 */
+.ai-key-status {
+  margin-top: 10px;
+  font-size: 13px;
+  min-height: 20px;
+}
+
+/* AI 报告区域 */
+.ai-report-section {
+  padding: 0;
+}
+
+.ai-report-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid #ebeef5;
+  background: #faf5ff;
+}
+
+.ai-report-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* AI 报告内容 Markdown 渲染 */
+.ai-report-content {
+  padding: 24px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #333;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.ai-report-content h1,
+.ai-report-content h2,
+.ai-report-content h3,
+.ai-report-content h4 {
+  color: #1a1a2e;
+  margin-top: 20px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.ai-report-content h1 {
+  font-size: 20px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #ebeef5;
+}
+
+.ai-report-content h2 {
+  font-size: 17px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.ai-report-content h3 {
+  font-size: 15px;
+  color: #7c3aed;
+}
+
+.ai-report-content h4 {
+  font-size: 14px;
+  color: #606266;
+}
+
+.ai-report-content p {
+  margin-bottom: 12px;
+}
+
+.ai-report-content ul,
+.ai-report-content ol {
+  margin-bottom: 12px;
+  padding-left: 24px;
+}
+
+.ai-report-content li {
+  margin-bottom: 6px;
+}
+
+.ai-report-content blockquote {
+  margin: 12px 0;
+  padding: 10px 16px;
+  border-left: 4px solid #a855f7;
+  background: #faf5ff;
+  color: #606266;
+}
+
+.ai-report-content code {
+  font-family: 'SF Mono', Monaco, monospace;
+  font-size: 13px;
+  padding: 2px 6px;
+  background: #f4f4f5;
+  border-radius: 4px;
+  color: #d946ef;
+}
+
+.ai-report-content pre {
+  background: #1e1e2e;
+  color: #e4e4e7;
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.ai-report-content pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: 13px;
+}
+
+.ai-report-content hr {
+  border: none;
+  border-top: 1px solid #ebeef5;
+  margin: 20px 0;
+}
+
+.ai-report-content strong {
+  color: #1a1a2e;
+  font-weight: 600;
+}
+
+.ai-report-content a {
+  color: #409eff;
+  text-decoration: none;
+}
+
+.ai-report-content a:hover {
+  text-decoration: underline;
+}
+
+/* AI 加载状态 */
+.ai-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  gap: 16px;
+}
+
+.ai-loading .spinner {
+  border-top-color: #a855f7;
+}
+
+.ai-loading p {
+  color: #606266;
+  font-size: 14px;
+}
+
+/* ============================================================
+ * 20. 轮次对比响应式
+ * ============================================================ */
+
+@media (max-width: 1200px) {
+  .charts-row.three-col {
+    grid-template-columns: 1fr;
+  }
+
+  .round-overview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .round-overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #roundCompareTable {
+    font-size: 12px;
+  }
+
+  #roundCompareTable th,
+  #roundCompareTable td {
+    padding: 8px;
+  }
+}
